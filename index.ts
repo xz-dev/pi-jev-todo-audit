@@ -74,6 +74,8 @@ export default function (pi: ExtensionAPI, cfgOverride?: AuditConfig) {
 	let cfg: AuditConfig = cfgOverride ?? loadConfig({ globalPath: agentConfigPath() });
 	pi.registerCommand("jev-audit", {
 		description: "Audit now (ignores interval/cooldown; reuses already reviewed results). `full` forces a fresh reassessment.",
+		getArgumentCompletions: (prefix) => "full".startsWith(prefix.trimStart())
+			? [{ value: "full", label: "full" }] : null,
 		handler: async (args, ctx: ExtensionCommandContext) => {
 			if (!cfg.enabled) {
 				ctx.ui?.notify?.("Audit is disabled by configuration (enabled: false); no judgment was run.", "info");
