@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { AgentSession, createExtensionRuntime, SessionManager, SettingsManager, type ExtensionAPI, type ModelRuntime, type ResourceLoader } from "@earendil-works/pi-coding-agent";
 import { createAssistantMessageEventStream, type AssistantMessage } from "@earendil-works/pi-ai";
+import { fileURLToPath } from "node:url";
 import makeExtension from "../index.js";
 import { DEFAULT_CONFIG } from "../config.js";
 import type { JudgeOptions, JudgeRequest, JudgeResult, JudgmentService } from "../judgment-client.js";
@@ -152,7 +153,7 @@ test("in-progress limit: corrected final tool result and disabled configuration 
 });
 
 // Resolve Pi's own Agent dependency; exercise its real loop and AgentSession delivery/flush ordering.
-const { Agent } = await import(import.meta.resolve("@earendil-works/pi-agent-core", import.meta.resolve("@earendil-works/pi-coding-agent")));
+const { Agent } = await import(import.meta.resolve("@earendil-works/pi-agent-core", fileURLToPath(import.meta.resolve("@earendil-works/pi-coding-agent"))));
 async function deliverySession(interval: number) {
 	const sessionManager = SessionManager.inMemory(), settingsManager = SettingsManager.inMemory();
 	settingsManager.setCompactionEnabled(false); settingsManager.setRetryEnabled(false);
