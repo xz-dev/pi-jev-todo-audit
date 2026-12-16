@@ -431,4 +431,4 @@ API/serialization/consumer failures remain isolated from the agent loop. The ext
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Licensed under [AGPL-3.0-only](LICENSE). Code contributed before f1b590a was released under the MIT License (see [LICENSE-MIT](LICENSE-MIT)); those notices are retained.
