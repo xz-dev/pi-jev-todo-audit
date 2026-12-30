@@ -17,14 +17,14 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '26'
           cache: npm
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: '1.4.2'
+          bun-version: '1.5.0'
       - run: npm ci
       - name: Fetch current source dependencies (no user pins)
         run: |
@@ -34,7 +34,9 @@ jobs:
           for repo in judgment pi-source rpiv; do git -C "$RUNNER_TEMP/$repo" rev-parse HEAD; done
           npm ci --prefix "$RUNNER_TEMP/judgment"
           npm ci --prefix "$RUNNER_TEMP/rpiv"
-          # The adapter uses the SDK dependencies of the service under test.
+          # The adapter also needs the fork's transport, which the upstream SDK doesn't ship.
+          transport=$(node -p 'require(process.env.RUNNER_TEMP + "/pi-source/packages/ai/package.json").dependencies["@xz-dev/ai-transport"]')
+          npm install --prefix "$RUNNER_TEMP/judgment" --no-save "$transport"
           node --input-type=module -e 'import fs from "node:fs"; import path from "node:path"; fs.symlinkSync(path.join(process.env.RUNNER_TEMP, "judgment/node_modules"), path.join(process.env.RUNNER_TEMP, "pi-source/node_modules"), "junction")'
           node --input-type=module -e 'import fs from "node:fs"; import path from "node:path"; for (const [key, value] of Object.entries({PI_JUDGMENT_SOURCE:"judgment", PI_CLASSIFIER_SOURCE:"pi-source", PI_TODO_SOURCE:"rpiv/packages/rpiv-todo"})) fs.appendFileSync(process.env.GITHUB_ENV, `${key}=${path.join(process.env.RUNNER_TEMP,value)}\n`)'
           cmp judgment-client.ts "$RUNNER_TEMP/judgment/client/judgment-client.ts"
@@ -74,7 +76,7 @@ jobs:
             for (const file of files) assert(!/^(test\/|PLAN\/|\.serena\/)/.test(file), file);
             console.log(pack.filename, pack.integrity, pack.files.length);
           '
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: git-source-package-${{ runner.os }}
           path: ${{ runner.temp }}/pi-jev-todo-audit-*.tgz

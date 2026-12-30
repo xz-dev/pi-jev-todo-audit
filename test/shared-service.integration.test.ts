@@ -116,6 +116,7 @@ for (const { backend, failure, full } of [
 		const { default: auditExtension } = await import("../index.ts");
 		const { DEFAULT_CONFIG } = await import("../config.ts");
 		const registry = {
+			getProvider: (provider: string) => models.getProvider(provider),
 			getAll: () => [model], getAvailable: () => [], find: (provider: string, id: string) => backend === "llm" ? models.getModel(provider, id) : undefined,
 			getAvailableOfType: async () => backend === "classifier" ? [model] : [], getRegisteredProviderIds: () => [model.provider],
 			getProviderAuth: async () => ({ auth: { apiKey: "synthetic-integration-key" }, source: "fixture" }),
